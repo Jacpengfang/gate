@@ -94,7 +94,53 @@ EDGE_HOSTS = [
 # 优选 API 地址配置 (支持逗号分隔多个，可配置在 GitHub Action Secret / Env 中)
 OPTIMAL_API = os.environ.get("OPTIMAL_API", "https://cf.090227.xyz/ct?ips=6&port=443")
 
-NODES_URL = os.environ.get("NODES_URL", "https://laoliu6-laoliu.github.io/gate/nodes.txt")
+NODES_URL = os.environ.get("NODES_URL", "https://jacpengfang.github.io/gate/nodes.txt")
+
+# ★ 2026-12-13 Jay 定制 (方案A): 只留美/日/韩/新住宅节点, 机房剔干净
+#   - 目标国家: US/JP/KR/SG, 且 residential == "residential" 才进 nodes.txt
+#   - 每国上限 12 个, 总数上限 40 个 (下限 20 个靠跨轮累积慢慢攒, 凑不够不拿机房顶)
+#   - 跨轮累积: 上轮进订阅的节点存 pool.json, 下轮重新测活, 活着的留, 死了的丢
+TARGET_COUNTRIES = {"US", "JP", "KR", "SG"}
+PER_COUNTRY_CAP = 12
+TOTAL_CAP = 40
+POOL_PATH = os.path.join(REPO_DIR, "pool.json")
+
+
+def load_pool():
+    try:
+        with open(POOL_PATH, encoding="utf-8") as f:
+            items = json.load(f)
+        nodes = []
+        for it in items if isinstance(items, list) else []:
+            if it.get("host") and it.get("port"):
+                nodes.append({"host": it["host"], "port": int(it["port"]),
+                              "ip": it.get("ip", ""), "country": it.get("country", ""),
+                              "country_code": it.get("country_code", "")})
+        return nodes
+    except Exception:
+        return []
+
+
+def save_pool(nodes):
+    try:
+        with open(POOL_PATH, "w", encoding="utf-8") as f:
+            json.dump(nodes, f, ensure_ascii=False, indent=1)
+    except Exception as e:
+        log("POOL", f"保存失败: {e}")
+
+
+def select_subscription_nodes(data):
+    """从已验活节点中挑订阅节点: 目标国家 + 住宅, 每国 ≤12, 总数 ≤40, 延迟升序。"""
+    picked = []
+    for cname, grp in data["countries"].items():
+        code = str(grp.get("code") or "?").upper()
+        if code not in TARGET_COUNTRIES:
+            continue
+        res = [n for n in grp["nodes"] if n.get("residential") == "residential"]
+        res.sort(key=lambda n: (n.get("latency_ms") is None, n.get("latency_ms") or 0, n.get("host") or ""))
+        picked.extend((cname, code, n) for n in res[:PER_COUNTRY_CAP])
+    picked.sort(key=lambda t: (t[2].get("latency_ms") is None, t[2].get("latency_ms") or 0))
+    return picked[:TOTAL_CAP]
 
 # ---------------------------------------------------------------------------
 # 日志
@@ -417,27 +463,22 @@ def build_outputs(results, raw_count, sstp_count, source):
 def build_nodes_text(data, edge_hosts):
     """
     生成纯节点行版本 (无注释): 每行 = 入口地址#名字$sstp://...
+    ★ 定制: 只出 select_subscription_nodes() 挑出的目标国家住宅节点, 机房一律不写。
     """
-    countries = data["countries"]
-    edge = edge_hosts
+    selected = select_subscription_nodes(data)
+    groups = {}
+    for cname, code, n in selected:
+        groups.setdefault((cname, code), []).append(n)
+    ordered = sorted(groups.items(), key=lambda kv: (-len(kv[1]), kv[0][1]))
     lines = []
     idx = 0
-    ordered = sorted(countries.items(), key=lambda kv: (-int(kv[1].get("count") or 0), str(kv[1].get("code") or kv[0])))
-    for cname, grp in ordered:
-        code = str(grp.get("code") or "?").upper()
+    for (cname, code), nodes in ordered:
         zh = COUNTRY_ZH.get(code) or (code if code and code != "?" else cname)
-        nodes = sorted(grp["nodes"], key=lambda n: (0 if n.get("residential") == "residential" else 1, n.get("latency_ms") is None, n.get("latency_ms") or 0, n.get("host") or ""))
-        res_nodes = [n for n in nodes if n.get("residential") == "residential"]
-        dc_nodes = [n for n in nodes if n.get("residential") != "residential"]
-        for i, n in enumerate(res_nodes, 1):
-            entry = edge[idx % len(edge)]
+        for i, n in enumerate(nodes, 1):
+            entry = edge_hosts[idx % len(edge_hosts)]
             idx += 1
             lines.append(f"{entry}#{zh}-住宅-{i:02d}$sstp://vpn:vpn@{n['host']}:{n['port']}")
-        for i, n in enumerate(dc_nodes, 1):
-            entry = edge[idx % len(edge)]
-            idx += 1
-            lines.append(f"{entry}#{zh}-机房-{i:02d}$sstp://vpn:vpn@{n['host']}:{n['port']}")
-    return "\n".join(lines) + "\n"
+    return "\n".join(lines) + ("\n" if lines else "")
 
 def write_outputs(data, edge_hosts):
     os.makedirs(PUBLIC_DIR, exist_ok=True)
@@ -463,6 +504,12 @@ def write_outputs(data, edge_hosts):
     with open(nodes_path, "w", encoding="utf-8") as f:
         f.write(nodes_content)
 
+    # ★ 跨轮累积: 把本轮进订阅的节点存回 pool.json (workflow 会把它提交回仓库)
+    selected = select_subscription_nodes(data)
+    save_pool([{"host": n["host"], "port": n["port"], "ip": n.get("ip", ""),
+                "country": n.get("country", ""), "country_code": n.get("country_code", "")}
+               for _cname, _code, n in selected])
+
     hosts_path = os.path.join(PUBLIC_DIR, "hosts.txt")
     with open(hosts_path, "w", encoding="utf-8") as f:
         f.write(nodes_content)
@@ -484,6 +531,15 @@ def main():
     if sstp_count == 0:
         die(f"从 {raw_count} 个原始节点中没有解析出任何 SSTP(TCP) 节点 — 数据格式可能已变化, 需要人工适配")
     uniq = dedupe(sstp_nodes)
+
+    # ★ 跨轮累积: 上轮进订阅的节点也加入本轮复测, 活着的留, 死了的丢
+    pool_nodes = load_pool()
+    if pool_nodes:
+        seen = {(n["host"].lower(), n["port"]) for n in uniq}
+        extra = [n for n in pool_nodes if (n["host"].lower(), n["port"]) not in seen]
+        if extra:
+            uniq = uniq + extra
+            log("POOL", f"跨轮累积: 上轮池补入 {len(extra)} 个节点参与本轮复测")
 
     if MAX_CHECK_NODES > 0:
         uniq = uniq[:MAX_CHECK_NODES]
@@ -511,6 +567,15 @@ def main():
     data = build_outputs(results, raw_count, sstp_count, source)
     log("RESULT", f"可用节点: {len(success)}")
     log("RESULT", f"国家数量: {data['stats']['countries']}")
+
+    # ★ 本轮无符合条件的住宅节点 → 直接失败, 不发布空订阅 (Pages 保留上次内容)
+    selected = select_subscription_nodes(data)
+    sel_count = {}
+    for _cname, _code, _n in selected:
+        sel_count[_code] = sel_count.get(_code, 0) + 1
+    log("RESULT", f"订阅节点(目标国家住宅): {len(selected)} {sel_count}")
+    if not selected:
+        die("本轮无符合条件的住宅节点 (美/日/韩/新), 保留上次发布")
 
     # 动态拉取 API 并与静态优选域名混合
     edge_hosts = get_combined_edge_hosts()
