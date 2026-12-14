@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
   pages: write
   id-token: write
 
@@ -37,6 +37,18 @@ jobs:
           CHECK_WORKER: "https://gate-check.wzs783.workers.dev/check?sstp=vpn:vpn@"
           CHECK_CONCURRENCY: "32"
           CHECK_TIMEOUT: "90"
+
+      - name: Commit cumulative pool back to repo
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add pool.json
+          if git diff --cached --quiet; then
+            echo "pool.json unchanged, nothing to commit"
+          else
+            git commit -m "gate: update cumulative pool"
+            git push
+          fi
 
       - name: Ensure GitHub Pages is enabled (one-time auto setup)
         run: |
@@ -70,4 +82,4 @@ jobs:
         uses: actions/deploy-pages@v4
 
       - name: Show site URL
-        run: 'echo "site: https://laoliu6-laoliu.github.io/gate/ (deploy outcome: ${{ steps.deployment.outcome }})"'
+        run: 'echo "site: https://jacpengfang.github.io/gate/ (deploy outcome: ${{ steps.deployment.outcome }})"'
