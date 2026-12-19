@@ -1,5 +1,12 @@
 [
  {
+  "host": "vpn334064737.opengw.net",
+  "port": 1236,
+  "ip": "184.181.119.182",
+  "country": "United States",
+  "country_code": "US"
+ },
+ {
   "host": "vpn161438706.opengw.net",
   "port": 1907,
   "ip": "222.2.27.194",
@@ -7,16 +14,23 @@
   "country_code": "JP"
  },
  {
-  "host": "vpn336248120.opengw.net",
-  "port": 1333,
-  "ip": "106.163.114.156",
+  "host": "vpn311746592.opengw.net",
+  "port": 1288,
+  "ip": "69.9.132.207",
+  "country": "United States",
+  "country_code": "US"
+ },
+ {
+  "host": "vpn819073110.opengw.net",
+  "port": 1460,
+  "ip": "175.129.177.154",
   "country": "Japan",
   "country_code": "JP"
  },
  {
-  "host": "vpn819358376.opengw.net",
-  "port": 1298,
-  "ip": "175.122.73.80",
+  "host": "vpn864577769.opengw.net",
+  "port": 995,
+  "ip": "125.140.60.105",
   "country": "Korea Republic of",
   "country_code": "KR"
  },
@@ -28,25 +42,109 @@
   "country_code": "KR"
  },
  {
-  "host": "vpn821567141.opengw.net",
-  "port": 1575,
-  "ip": "153.200.67.135",
+  "host": "vpn678436306.opengw.net",
+  "port": 1348,
+  "ip": "121.103.60.56",
   "country": "Japan",
   "country_code": "JP"
  },
  {
-  "host": "vpn276871149.opengw.net",
-  "port": 995,
-  "ip": "115.22.223.198",
+  "host": "vpn408435278.opengw.net",
+  "port": 1418,
+  "ip": "183.106.84.223",
   "country": "Korea Republic of",
   "country_code": "KR"
  },
  {
-  "host": "vpn966533712.opengw.net",
-  "port": 1941,
-  "ip": "59.6.114.202",
+  "host": "vpn258365250.opengw.net",
+  "port": 1332,
+  "ip": "115.91.247.98",
   "country": "Korea Republic of",
   "country_code": "KR"
+ },
+ {
+  "host": "vpn283923070.opengw.net",
+  "port": 1978,
+  "ip": "220.122.181.19",
+  "country": "Korea Republic of",
+  "country_code": "KR"
+ },
+ {
+  "host": "vpn114805191.opengw.net",
+  "port": 1600,
+  "ip": "118.39.60.66",
+  "country": "Korea Republic of",
+  "country_code": "KR"
+ },
+ {
+  "host": "vpn679853140.opengw.net",
+  "port": 995,
+  "ip": "112.186.140.145",
+  "country": "Korea Republic of",
+  "country_code": "KR"
+ },
+ {
+  "host": "vpn628495183.opengw.net",
+  "port": 1471,
+  "ip": "218.148.92.64",
+  "country": "Korea Republic of",
+  "country_code": "KR"
+ },
+ {
+  "host": "vpn818512537.opengw.net",
+  "port": 995,
+  "ip": "121.131.206.225",
+  "country": "Korea Republic of",
+  "country_code": "KR"
+ },
+ {
+  "host": "vpn118823402.opengw.net",
+  "port": 995,
+  "ip": "121.129.216.163",
+  "country": "Korea Republic of",
+  "country_code": "KR"
+ },
+ {
+  "host": "vpn842797867.opengw.net",
+  "port": 1517,
+  "ip": "39.110.15.218",
+  "country": "Japan",
+  "country_code": "JP"
+ },
+ {
+  "host": "vpn639356368.opengw.net",
+  "port": 1600,
+  "ip": "175.210.238.10",
+  "country": "Korea Republic of",
+  "country_code": "KR"
+ },
+ {
+  "host": "vpn617491321.opengw.net",
+  "port": 1931,
+  "ip": "58.89.7.104",
+  "country": "Japan",
+  "country_code": "JP"
+ },
+ {
+  "host": "vpn637208406.opengw.net",
+  "port": 995,
+  "ip": "175.207.173.82",
+  "country": "Korea Republic of",
+  "country_code": "KR"
+ },
+ {
+  "host": "vpn392989032.opengw.net",
+  "port": 1770,
+  "ip": "119.83.19.157",
+  "country": "Japan",
+  "country_code": "JP"
+ },
+ {
+  "host": "vpn963678037.opengw.net",
+  "port": 1758,
+  "ip": "128.28.108.203",
+  "country": "Japan",
+  "country_code": "JP"
  },
  {
   "host": "vpn487722457.opengw.net",
@@ -56,72 +154,23 @@
   "country_code": "JP"
  },
  {
-  "host": "vpn510026355.opengw.net",
-  "port": 1356,
-  "ip": "218.150.22.94",
-  "country": "Korea Republic of",
-  "country_code": "KR"
- },
- {
-  "host": "vpn230691282.opengw.net",
-  "port": 1779,
-  "ip": "183.104.166.210",
-  "country": "Korea Republic of",
-  "country_code": "KR"
- },
- {
-  "host": "vpn780412633.opengw.net",
-  "port": 1232,
-  "ip": "183.97.153.219",
-  "country": "Korea Republic of",
-  "country_code": "KR"
- },
- {
-  "host": "vpn474821503.opengw.net",
-  "port": 1878,
-  "ip": "121.129.157.102",
-  "country": "Korea Republic of",
-  "country_code": "KR"
- },
- {
-  "host": "vpn416596627.opengw.net",
-  "port": 995,
-  "ip": "121.159.143.36",
-  "country": "Korea Republic of",
-  "country_code": "KR"
- },
- {
-  "host": "vpn654109265.opengw.net",
-  "port": 995,
-  "ip": "59.2.187.97",
-  "country": "Korea Republic of",
-  "country_code": "KR"
- },
- {
-  "host": "vpn869472598.opengw.net",
-  "port": 1410,
-  "ip": "118.222.41.172",
-  "country": "Korea Republic of",
-  "country_code": "KR"
- },
- {
-  "host": "vpn813440287.opengw.net",
-  "port": 1604,
-  "ip": "119.196.23.11",
-  "country": "Korea Republic of",
-  "country_code": "KR"
- },
- {
-  "host": "vpn291007099.opengw.net",
-  "port": 1522,
-  "ip": "126.4.160.185",
+  "host": "vpn891658192.opengw.net",
+  "port": 1745,
+  "ip": "60.68.210.254",
   "country": "Japan",
   "country_code": "JP"
  },
  {
-  "host": "vpn389463215.opengw.net",
-  "port": 1748,
-  "ip": "219.63.29.44",
+  "host": "vpn679208102.opengw.net",
+  "port": 1216,
+  "ip": "101.111.226.172",
+  "country": "Japan",
+  "country_code": "JP"
+ },
+ {
+  "host": "vpn479781942.opengw.net",
+  "port": 1539,
+  "ip": "126.110.76.239",
   "country": "Japan",
   "country_code": "JP"
  },
@@ -129,13 +178,6 @@
   "host": "vpn722645980.opengw.net",
   "port": 1847,
   "ip": "60.74.4.175",
-  "country": "Japan",
-  "country_code": "JP"
- },
- {
-  "host": "vpn681398325.opengw.net",
-  "port": 1256,
-  "ip": "126.208.100.178",
   "country": "Japan",
   "country_code": "JP"
  }
